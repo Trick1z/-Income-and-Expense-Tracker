@@ -1,0 +1,49 @@
+<Window x:Class="PayApp.Views.CategoryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="หมวดหมู่"
+        Width="400"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F8FAFC"
+        ShowInTaskbar="False">
+    <StackPanel Margin="24">
+        <TextBlock x:Name="TitleText"
+                   Text="เพิ่มหมวดหมู่ใหม่"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Foreground="#0F172A"
+                   Margin="0,0,0,14" />
+
+        <TextBlock x:Name="TypeBadgeText"
+                   FontSize="12.5"
+                   FontWeight="SemiBold"
+                   Foreground="#64748B"
+                   Margin="0,0,0,14" />
+
+        <TextBlock Text="ชื่อหมวดหมู่" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+        <TextBox x:Name="NameBox" Style="{StaticResource ModernTextBox}" Height="40" Margin="0,0,0,16" />
+
+        <TextBlock Text="เลือกสีป้าย" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,8" />
+        <WrapPanel x:Name="ColorPalettePanel" Margin="0,0,0,16" />
+
+        <TextBlock x:Name="ErrorText"
+                   Foreground="#E11D48"
+                   FontSize="12.5"
+                   Margin="0,0,0,10"
+                   Visibility="Collapsed" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1" Content="ยกเลิก" Style="{StaticResource SecondaryButton}" Width="92" IsCancel="True" />
+            <Button Grid.Column="3" Content="บันทึก" Style="{StaticResource PrimaryButton}" Width="110" IsDefault="True" Click="SaveButton_Click" />
+        </Grid>
+    </StackPanel>
+</Window>

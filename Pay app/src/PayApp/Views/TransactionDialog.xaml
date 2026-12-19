@@ -1,0 +1,203 @@
+<Window x:Class="PayApp.Views.TransactionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="เพิ่มรายการ"
+        Width="440"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="SingleBorderWindow"
+        Background="#F8FAFC"
+        ShowInTaskbar="False">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <TextBlock x:Name="TitleText"
+                   Grid.Row="0"
+                   Text="เพิ่มรายการใหม่"
+                   FontSize="19"
+                   FontWeight="Bold"
+                   Foreground="#0F172A"
+                   Margin="0,0,0,16" />
+
+        <!-- Type Toggle -->
+        <Border Grid.Row="1"
+                Background="#E2E8F0"
+                CornerRadius="10"
+                Padding="4"
+                Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <RadioButton x:Name="ExpenseRadio"
+                             Grid.Column="0"
+                             Content="รายจ่าย"
+                             IsChecked="True"
+                             GroupName="TxType"
+                             Checked="OnTypeChanged"
+                             Height="38"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Cursor="Hand">
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" CornerRadius="8" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#F43F5E" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="False">
+                                    <Setter Property="Foreground" Value="#475569" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+
+                <RadioButton x:Name="IncomeRadio"
+                             Grid.Column="1"
+                             Content="รายรับ"
+                             GroupName="TxType"
+                             Checked="OnTypeChanged"
+                             Height="38"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Cursor="Hand">
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" CornerRadius="8" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#10B981" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="False">
+                                    <Setter Property="Foreground" Value="#475569" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+            </Grid>
+        </Border>
+
+        <!-- Amount -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,14">
+            <TextBlock Text="จำนวนเงิน (บาท)" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+            <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1.2" CornerRadius="10" Padding="14,6">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="฿"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#64748B"
+                               VerticalAlignment="Center"
+                               Margin="0,0,8,0" />
+                    <TextBox x:Name="AmountBox"
+                             Grid.Column="1"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             FontSize="24"
+                             FontWeight="Bold"
+                             Foreground="#0F172A"
+                             VerticalContentAlignment="Center"
+                             PreviewTextInput="AmountBox_PreviewTextInput" />
+                </Grid>
+            </Border>
+        </StackPanel>
+
+        <!-- Category -->
+        <StackPanel Grid.Row="3" Margin="0,0,0,14">
+            <TextBlock Text="หมวดหมู่" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+            <ComboBox x:Name="CategoryCombo" Style="{StaticResource ModernComboBox}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="10" Height="10" Fill="{Binding Color}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+
+        <!-- Date & Payment -->
+        <Grid Grid.Row="4" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="วันที่" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+                <DatePicker x:Name="DatePickerBox" Style="{StaticResource ModernDatePicker}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="ช่องทางชำระเงิน" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+                <ComboBox x:Name="PaymentCombo" Style="{StaticResource ModernComboBox}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Note -->
+        <StackPanel Grid.Row="5" Margin="0,0,0,18">
+            <TextBlock Text="หมายเหตุ / รายละเอียด" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+            <TextBox x:Name="NoteBox"
+                     Style="{StaticResource ModernTextBox}"
+                     Height="40"
+                     ToolTip="เช่น ค่าอาหารกลางวัน, ค่าไฟเดือนนี้" />
+        </StackPanel>
+
+        <!-- Error + Buttons -->
+        <StackPanel Grid.Row="6">
+            <TextBlock x:Name="ErrorText"
+                       Foreground="#E11D48"
+                       FontSize="12.5"
+                       FontWeight="Medium"
+                       Margin="0,0,0,10"
+                       Visibility="Collapsed"
+                       TextWrapping="Wrap" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="1"
+                        Content="ยกเลิก"
+                        Style="{StaticResource SecondaryButton}"
+                        Width="96"
+                        IsCancel="True" />
+                <Button x:Name="SaveButton"
+                        Grid.Column="3"
+                        Content="บันทึกรายการ"
+                        Style="{StaticResource PrimaryButton}"
+                        Width="136"
+                        IsDefault="True"
+                        Click="SaveButton_Click" />
+            </Grid>
+        </StackPanel>
+    </Grid>
+</Window>

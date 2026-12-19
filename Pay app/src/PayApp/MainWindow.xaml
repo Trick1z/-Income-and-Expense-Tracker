@@ -1,0 +1,833 @@
+<Window x:Class="PayApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:PayApp.Controls"
+        Title="PayApp — บันทึกรายรับ-รายจ่าย"
+        Icon="pack://application:,,,/Assets/payapp.ico"
+        Width="1240"
+        Height="780"
+        MinWidth="980"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════════════ LEFT SIDEBAR ═══════════════════ -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBgBrush}">
+            <Grid Margin="16,20,16,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Brand Header -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,0,0,28">
+                    <Border Width="42" Height="42" CornerRadius="12">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#2563EB" Offset="0" />
+                                <GradientStop Color="#10B981" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <TextBlock Text="฿"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="PayApp" FontSize="18" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="รายรับ-รายจ่าย" FontSize="12" Foreground="#94A3B8" Margin="0,-1,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Navigation Menu -->
+                <StackPanel Grid.Row="1">
+                    <TextBlock Text="เมนูหลัก" FontSize="11" FontWeight="SemiBold" Foreground="#475569" Margin="12,0,0,10" />
+
+                    <RadioButton x:Name="NavDashboard" Style="{StaticResource NavButtonStyle}" IsChecked="True" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M3,13H11V3H3V13ZM3,21H11V15H3V21ZM13,21H21V11H13V21ZM13,3V9H21V3H13Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="หน้าหลัก" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavTransactions" Style="{StaticResource NavButtonStyle}" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M4,6H20V8H4V6ZM4,11H20V13H4V11ZM4,16H14V18H4V16ZM16.5,14.5L18.5,16.5L22,13L20.6,11.6L18.5,13.7L17.9,13.1L16.5,14.5Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="รายการทั้งหมด" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavPlanning" Style="{StaticResource NavButtonStyle}" Checked="Nav_Checked">
+                        <Grid Width="174">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M19,4H18V2H16V4H8V2H6V4H5C3.89,4 3,4.9 3,6V20C3,21.1 3.89,22 5,22H19C20.1,22 21,21.1 21,20V6C21,4.9 20.1,4 19,4ZM19,20H5V10H19V20ZM19,8H5V6H19V8ZM12,12H17V17H12V12Z"
+                                      Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                                <TextBlock Text="หนี้ &amp; กำหนดการ" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Border x:Name="NavDueBadge"
+                                    Visibility="Collapsed"
+                                    Background="#F43F5E"
+                                    CornerRadius="999"
+                                    Padding="6,1"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="NavDueBadgeText" Text="0" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                        </Grid>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavCategories" Style="{StaticResource NavButtonStyle}" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.9,2 2,2.9 2,4V11C2,11.55 2.22,12.05 2.59,12.42L11.59,21.42C11.95,21.78 12.45,22 13,22C13.55,22 14.05,21.78 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.45 21.77,11.94 21.41,11.58ZM5.5,7C4.67,7 4,6.33 4,5.5C4,4.67 4.67,4 5.5,4C6.33,4 7,4.67 7,5.5C7,6.33 6.33,7 5.5,7Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="หมวดหมู่" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton x:Name="NavReports" Style="{StaticResource NavButtonStyle}" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M5,9.2H8V19H5V9.2ZM10.6,5H13.4V19H10.6V5ZM16.2,13H19V19H16.2V13Z"
+                                  Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                  Width="17" Height="17" Stretch="Uniform" Margin="0,0,12,0" />
+                            <TextBlock Text="รายงาน &amp; ข้อมูล" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <Border Height="1" Background="#1E293B" Margin="6,18,6,18" />
+
+                    <TextBlock Text="เพิ่มรายการด่วน" FontSize="11" FontWeight="SemiBold" Foreground="#475569" Margin="12,0,0,10" />
+                    <Button Style="{StaticResource IncomeButton}"
+                            Height="40"
+                            Margin="0,0,0,8"
+                            Click="QuickAddIncome_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="+ " FontWeight="Bold" FontSize="15" />
+                            <TextBlock Text="บันทึกรายรับ" FontSize="13.5" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ExpenseButton}"
+                            Height="40"
+                            Click="QuickAddExpense_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="− " FontWeight="Bold" FontSize="15" />
+                            <TextBlock Text="บันทึกรายจ่าย" FontSize="13.5" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Bottom DB Status Card -->
+                <Border Grid.Row="2" Background="#1E293B" CornerRadius="12" Padding="13">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <Ellipse Width="8" Height="8" Fill="#10B981" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock Text="SQLite พร้อมใช้งาน" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" />
+                        </StackPanel>
+                        <TextBlock x:Name="SidebarRecordCountText"
+                                   Text="ทั้งหมด 0 รายการ"
+                                   FontSize="11.5"
+                                   Foreground="#94A3B8"
+                                   Margin="0,0,0,8" />
+                        <Button Content="เปิดโฟลเดอร์ฐานข้อมูล"
+                                Click="OpenDbFolder_Click"
+                                Cursor="Hand"
+                                FontSize="11.5"
+                                Foreground="#CBD5E1"
+                                Background="#334155"
+                                BorderThickness="0"
+                                Padding="8,5">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter HorizontalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#475569" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- ═══════════════════ MAIN CONTENT AREA ═══════════════════ -->
+        <Grid Grid.Column="1">
+
+            <!-- ╔══════════════ PAGE 1: DASHBOARD ══════════════╗ -->
+            <ScrollViewer x:Name="DashboardPage" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <!-- Header Row -->
+                    <Grid Margin="0,0,0,22">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Text="สรุปภาพรวมการเงิน" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock x:Name="DashboardSubtitleText" Text="ติดตามรายรับ รายจ่าย และเงินคงเหลือของคุณ" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <!-- Month Switcher -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="เดือนนี้" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="DashTodayMonth_Click" />
+                            <Border Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="◀" Style="{StaticResource IconButton}" Click="DashPrevMonth_Click" FontSize="11" />
+                                    <TextBlock x:Name="DashMonthLabel"
+                                               Text="ธันวาคม 2569"
+                                               FontSize="14"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               Width="136"
+                                               TextAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                    <Button Content="▶" Style="{StaticResource IconButton}" Click="DashNextMonth_Click" FontSize="11" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- KPI Cards -->
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Income KPI -->
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <TextBlock Text="รายรับเดือนนี้" FontSize="13.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    <Border HorizontalAlignment="Right" Width="36" Height="36" CornerRadius="10" Background="#ECFDF5">
+                                        <Path Data="M7,14L12,9L17,14H7Z" Fill="#10B981" Width="16" Height="16" Stretch="Uniform" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock x:Name="KpiIncomeText" Grid.Row="1" Text="฿0.00" FontSize="26" FontWeight="Bold" Foreground="{StaticResource IncomeDarkBrush}" Margin="0,8,0,6" />
+                                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                    <TextBlock x:Name="KpiIncomeDeltaText" Text="0% เทียบเดือนก่อน" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock x:Name="KpiIncomeCountText" Text=" • 0 รายการ" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Expense KPI -->
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <TextBlock Text="รายจ่ายเดือนนี้" FontSize="13.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    <Border HorizontalAlignment="Right" Width="36" Height="36" CornerRadius="10" Background="#FFF1F2">
+                                        <Path Data="M7,10L12,15L17,10H7Z" Fill="#F43F5E" Width="16" Height="16" Stretch="Uniform" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock x:Name="KpiExpenseText" Grid.Row="1" Text="฿0.00" FontSize="26" FontWeight="Bold" Foreground="{StaticResource ExpenseDarkBrush}" Margin="0,8,0,6" />
+                                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                                    <TextBlock x:Name="KpiExpenseDeltaText" Text="0% เทียบเดือนก่อน" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock x:Name="KpiExpenseCountText" Text=" • 0 รายการ" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Net Balance KPI -->
+                        <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid>
+                                    <TextBlock Text="คงเหลือสุทธิ" FontSize="13.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                    <Border HorizontalAlignment="Right" Width="36" Height="36" CornerRadius="10" Background="#EFF6FF">
+                                        <Path Data="M21,18V19C21,20.1 20.1,21 19,21H5C3.89,21 3,20.1 3,19V5C3,3.9 3.89,3 5,3H19C20.1,3 21,3.9 21,5V6H12C10.89,6 10,6.9 10,8V16C10,17.1 10.89,18 12,18H21ZM12,16H22V8H12V16ZM16,13.5C15.17,13.5 14.5,12.83 14.5,12C14.5,11.17 15.17,10.5 16,10.5C16.83,10.5 17.5,11.17 17.5,12C17.5,12.83 16.83,13.5 16,13.5Z"
+                                              Fill="#2563EB" Width="17" Height="17" Stretch="Uniform" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock x:Name="KpiBalanceText" Grid.Row="1" Text="฿0.00" FontSize="26" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,8,0,6" />
+                                <TextBlock x:Name="KpiSavingsRateText" Grid.Row="2" Text="อัตราการออม 0%" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Charts Row -->
+                    <Grid Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.45*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 6-Month Bar Chart -->
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="240" />
+                                </Grid.RowDefinitions>
+                                <Grid Margin="0,0,0,10">
+                                    <TextBlock Text="แนวโน้มรายรับ-รายจ่าย (6 เดือนล่าสุด)" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <Ellipse Width="9" Height="9" Fill="#10B981" Margin="0,0,5,0" />
+                                        <TextBlock Text="รายรับ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,12,0" />
+                                        <Ellipse Width="9" Height="9" Fill="#F43F5E" Margin="0,0,5,0" />
+                                        <TextBlock Text="รายจ่าย" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                                <controls:BarChartControl x:Name="DashBarChart" Grid.Row="1" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Category Donut Chart -->
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="สัดส่วนตามหมวดหมู่" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <RadioButton x:Name="DonutExpenseToggle" Content="รายจ่าย" IsChecked="True" Checked="DonutToggle_Checked" Margin="0,0,8,0" FontSize="12" Cursor="Hand" />
+                                        <RadioButton x:Name="DonutIncomeToggle" Content="รายรับ" Checked="DonutToggle_Checked" FontSize="12" Cursor="Hand" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <controls:DonutChartControl x:Name="DashDonutChart" Grid.Row="1" Height="162" />
+
+                                <ScrollViewer Grid.Row="2" MaxHeight="110" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                                    <StackPanel x:Name="DashDonutLegend" />
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Bottom Row: Recent Transactions + Upcoming Debts/Schedules -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Recent Transactions -->
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="20">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <TextBlock Text="รายการล่าสุดของเดือนนี้" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <Button Content="ดูทั้งหมด →"
+                                            HorizontalAlignment="Right"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Padding="12,5"
+                                            FontSize="12.5"
+                                            Click="GoToAllTransactions_Click" />
+                                </Grid>
+                                <StackPanel x:Name="DashRecentList" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Upcoming Debts & Scheduled Income/Expense -->
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="กำลังจะมาถึงเร็วๆ นี้" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock x:Name="DashDebtSummaryText" Text="หนี้คงเหลือรวม ฿0.00" FontSize="11.5" Foreground="#6D28D9" FontWeight="Medium" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <Button Content="จัดการ →"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Padding="12,5"
+                                            FontSize="12.5"
+                                            Click="GoToPlanning_Click" />
+                                </Grid>
+                                <StackPanel x:Name="DashUpcomingList" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ╔══════════════ PAGE 2: TRANSACTIONS ══════════════╗ -->
+            <Grid x:Name="TransactionsPage" Visibility="Collapsed" Margin="28,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Grid Grid.Row="0" Margin="0,0,0,18">
+                    <StackPanel>
+                        <TextBlock Text="รายการทั้งหมด" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="ค้นหา กรอง แก้ไข หรือลบรายการรายรับ-รายจ่าย" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Content="ส่งออก CSV" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="ExportCsv_Click" />
+                        <Button Content="+ เพิ่มรายการใหม่" Style="{StaticResource PrimaryButton}" Click="AddTransaction_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Filter Bar -->
+                <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="14" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.6*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="0.9*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="0.95*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="1.05*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0">
+                            <TextBox x:Name="SearchBox"
+                                     Style="{StaticResource ModernTextBox}"
+                                     Height="38"
+                                     ToolTip="ค้นหาจากหมายเหตุ, หมวดหมู่ หรือช่องทางชำระเงิน (Ctrl+F)"
+                                     TextChanged="Filter_Changed" />
+                            <TextBlock Text="ค้นหาหมายเหตุ, หมวดหมู่, ช่องทาง..."
+                                       FontSize="13"
+                                       Foreground="#94A3B8"
+                                       Margin="13,0,10,0"
+                                       VerticalAlignment="Center"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+
+                        <ComboBox x:Name="FilterTypeCombo" Grid.Column="2" Style="{StaticResource ModernComboBox}" SelectionChanged="FilterType_SelectionChanged">
+                            <ComboBoxItem Content="ทุกประเภท" Tag="" IsSelected="True" />
+                            <ComboBoxItem Content="รายรับ" Tag="income" />
+                            <ComboBoxItem Content="รายจ่าย" Tag="expense" />
+                        </ComboBox>
+
+                        <ComboBox x:Name="FilterCategoryCombo" Grid.Column="4" Style="{StaticResource ModernComboBox}" SelectionChanged="Filter_Changed" DisplayMemberPath="Name" />
+
+                        <ComboBox x:Name="FilterPaymentCombo" Grid.Column="6" Style="{StaticResource ModernComboBox}" SelectionChanged="Filter_Changed" />
+
+                        <ComboBox x:Name="FilterPeriodCombo" Grid.Column="8" Style="{StaticResource ModernComboBox}" SelectionChanged="Filter_Changed">
+                            <ComboBoxItem Content="เดือนที่เลือก" Tag="month" IsSelected="True" />
+                            <ComboBoxItem Content="ปีที่เลือก" Tag="year" />
+                            <ComboBoxItem Content="ทั้งหมดทุกช่วงเวลา" Tag="all" />
+                        </ComboBox>
+
+                        <Button Grid.Column="10" Content="ล้างตัวกรอง" Style="{StaticResource SecondaryButton}" Height="38" Click="ClearFilter_Click" />
+                    </Grid>
+                </Border>
+
+                <!-- Filtered Summary Strip -->
+                <Border Grid.Row="2" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="10" Padding="16,10" Margin="0,0,0,14">
+                    <Grid>
+                        <TextBlock x:Name="FilterCountText" Text="พบ 0 รายการ" FontSize="13" FontWeight="SemiBold" Foreground="#1E40AF" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="รายรับ: " FontSize="13" Foreground="#475569" />
+                            <TextBlock x:Name="FilterIncomeText" Text="฿0.00" FontSize="13" FontWeight="Bold" Foreground="#059669" Margin="0,0,16,0" />
+                            <TextBlock Text="รายจ่าย: " FontSize="13" Foreground="#475569" />
+                            <TextBlock x:Name="FilterExpenseText" Text="฿0.00" FontSize="13" FontWeight="Bold" Foreground="#E11D48" Margin="0,0,16,0" />
+                            <TextBlock Text="สุทธิ: " FontSize="13" Foreground="#475569" />
+                            <TextBlock x:Name="FilterNetText" Text="฿0.00" FontSize="13" FontWeight="Bold" Foreground="#1D4ED8" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Transactions Table Card -->
+                <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Column Headers -->
+                        <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" CornerRadius="14,14,0,0" Padding="18,11">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="105" />
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="135" />
+                                    <ColumnDefinition Width="78" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="วันที่" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                                <TextBlock Grid.Column="1" Text="หมวดหมู่" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                                <TextBlock Grid.Column="2" Text="หมายเหตุ" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                                <TextBlock Grid.Column="3" Text="ช่องทาง" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                                <TextBlock Grid.Column="4" Text="จำนวนเงิน" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" TextAlignment="Right" />
+                                <TextBlock Grid.Column="5" Text="จัดการ" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" TextAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="TransactionsTableBody" />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ╔══════════════ PAGE 2.5: DEBTS & SCHEDULES ══════════════╗ -->
+            <ScrollViewer x:Name="PlanningPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="หนี้สิน &amp; กำหนดการรับ-จ่าย" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="ติดตามว่าหนี้ต้องจ่ายเมื่อไหร่ รายรับจะเข้าตอนไหน และรายจ่ายจะมาตอนไหน" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="+ เพิ่มหนี้สิน" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="AddDebt_Click" />
+                            <Button Content="+ เพิ่มกำหนดการรับ-จ่าย" Style="{StaticResource PrimaryButton}" Click="AddScheduled_Click" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Summary KPI Strip -->
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="หนี้คงเหลือรวม" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PlanDebtTotalText" Text="฿0.00" FontSize="24" FontWeight="Bold" Foreground="#7C3AED" Margin="0,6,0,2" />
+                                <TextBlock x:Name="PlanDebtCountText" Text="0 รายการที่ยังต้องชำระ" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="รายรับที่รอเข้า (30 วันข้างหน้า)" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PlanUpcomingIncomeText" Text="฿0.00" FontSize="24" FontWeight="Bold" Foreground="{StaticResource IncomeDarkBrush}" Margin="0,6,0,2" />
+                                <TextBlock x:Name="PlanUpcomingIncomeCountText" Text="0 กำหนดการ" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="รายจ่าย &amp; ค่างวด (30 วันข้างหน้า)" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="PlanUpcomingOutText" Text="฿0.00" FontSize="24" FontWeight="Bold" Foreground="{StaticResource ExpenseDarkBrush}" Margin="0,6,0,2" />
+                                <TextBlock x:Name="PlanUpcomingOutCountText" Text="0 รายการที่ถึงกำหนด" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Sub-tabs -->
+                    <Border Background="#E2E8F0" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="TabTimeline" Content="ไทม์ไลน์กำหนดการ" IsChecked="True" GroupName="PlanTabs" Checked="PlanTab_Checked" Padding="16,7" FontSize="13.5" FontWeight="SemiBold" Cursor="Hand">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="White" />
+                                                <Setter Property="Foreground" Value="#0F172A" />
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="False">
+                                                <Setter Property="Foreground" Value="#475569" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+                            <RadioButton x:Name="TabDebts" Content="หนี้สินทั้งหมด" GroupName="PlanTabs" Checked="PlanTab_Checked" Padding="16,7" FontSize="13.5" FontWeight="SemiBold" Cursor="Hand">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="White" />
+                                                <Setter Property="Foreground" Value="#0F172A" />
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="False">
+                                                <Setter Property="Foreground" Value="#475569" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+                            <RadioButton x:Name="TabSchedules" Content="กำหนดการรายรับ-รายจ่าย" GroupName="PlanTabs" Checked="PlanTab_Checked" Padding="16,7" FontSize="13.5" FontWeight="SemiBold" Cursor="Hand">
+                                <RadioButton.Template>
+                                    <ControlTemplate TargetType="RadioButton">
+                                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="White" />
+                                                <Setter Property="Foreground" Value="#0F172A" />
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="False">
+                                                <Setter Property="Foreground" Value="#475569" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </RadioButton.Template>
+                            </RadioButton>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Tab Content 1: Timeline -->
+                    <Border x:Name="TimelineSection" Style="{StaticResource CardStyle}" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="เรียงตามวันครบกำหนด (หนี้สิน + รายรับที่รอเข้า + รายจ่ายตามกำหนด)" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
+                            <StackPanel x:Name="TimelineListPanel" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Tab Content 2: Debts -->
+                    <StackPanel x:Name="DebtsSection" Visibility="Collapsed" />
+
+                    <!-- Tab Content 3: Scheduled Income & Expenses -->
+                    <Grid x:Name="SchedulesSection" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="20" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="10" Height="10" Fill="#10B981" Margin="0,0,8,0" />
+                                        <TextBlock Text="รายรับที่จะเข้ามา" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                    <Button Content="+ เพิ่มรายรับประจำ" Style="{StaticResource IncomeButton}" Padding="10,5" FontSize="12" HorizontalAlignment="Right" Click="AddScheduledIncome_Click" />
+                                </Grid>
+                                <StackPanel x:Name="ScheduledIncomeListPanel" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="10" Height="10" Fill="#F43F5E" Margin="0,0,8,0" />
+                                        <TextBlock Text="รายจ่ายที่จะมาถึง" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                    <Button Content="+ เพิ่มรายจ่ายประจำ" Style="{StaticResource ExpenseButton}" Padding="10,5" FontSize="12" HorizontalAlignment="Right" Click="AddScheduledExpense_Click" />
+                                </Grid>
+                                <StackPanel x:Name="ScheduledExpenseListPanel" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ╔══════════════ PAGE 3: CATEGORIES ══════════════╗ -->
+            <ScrollViewer x:Name="CategoriesPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <StackPanel Margin="0,0,0,20">
+                        <TextBlock Text="จัดการหมวดหมู่" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="เพิ่ม แก้ไข หรือจัดสีหมวดหมู่รายรับและรายจ่ายให้ตรงกับไลฟ์สไตล์ของคุณ" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Income Categories -->
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="20">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="10" Height="10" Fill="#10B981" Margin="0,0,8,0" />
+                                        <TextBlock Text="หมวดหมู่รายรับ" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                    <Button Content="+ เพิ่มหมวดหมู่" Style="{StaticResource IncomeButton}" Padding="12,6" FontSize="12.5" HorizontalAlignment="Right" Click="AddIncomeCategory_Click" />
+                                </Grid>
+                                <StackPanel x:Name="IncomeCategoriesPanel" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Expense Categories -->
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,14">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse Width="10" Height="10" Fill="#F43F5E" Margin="0,0,8,0" />
+                                        <TextBlock Text="หมวดหมู่รายจ่าย" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    </StackPanel>
+                                    <Button Content="+ เพิ่มหมวดหมู่" Style="{StaticResource ExpenseButton}" Padding="12,6" FontSize="12.5" HorizontalAlignment="Right" Click="AddExpenseCategory_Click" />
+                                </Grid>
+                                <StackPanel x:Name="ExpenseCategoriesPanel" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ╔══════════════ PAGE 4: REPORTS & BACKUP ══════════════╗ -->
+            <ScrollViewer x:Name="ReportsPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="28,24">
+                <StackPanel>
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,20">
+                        <StackPanel>
+                            <TextBlock Text="รายงานรายปี &amp; จัดการข้อมูล" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="ดูสรุปรายปี ส่งออก CSV และสำรอง/กู้คืนฐานข้อมูล SQLite" FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="White" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="10" Padding="4">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="◀" Style="{StaticResource IconButton}" Click="ReportPrevYear_Click" FontSize="11" />
+                                <TextBlock x:Name="ReportYearLabel" Text="ปี พ.ศ. 2569" FontSize="14" FontWeight="SemiBold" Width="116" TextAlignment="Center" VerticalAlignment="Center" />
+                                <Button Content="▶" Style="{StaticResource IconButton}" Click="ReportNextYear_Click" FontSize="11" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Yearly KPI Cards -->
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="รายรับรวมทั้งปี" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="YearIncomeText" Text="฿0.00" FontSize="24" FontWeight="Bold" Foreground="{StaticResource IncomeDarkBrush}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="รายจ่ายรวมทั้งปี" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="YearExpenseText" Text="฿0.00" FontSize="24" FontWeight="Bold" Foreground="{StaticResource ExpenseDarkBrush}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="18">
+                            <StackPanel>
+                                <TextBlock Text="คงเหลือสุทธิทั้งปี" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <TextBlock x:Name="YearNetText" Text="฿0.00" FontSize="24" FontWeight="Bold" Foreground="{StaticResource PrimaryBrush}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- 12-Month Bar Chart -->
+                    <Border Style="{StaticResource CardStyle}" Padding="20" Margin="0,0,0,18">
+                        <StackPanel>
+                            <TextBlock Text="เปรียบเทียบรายรับ-รายจ่าย 12 เดือน" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10" />
+                            <controls:BarChartControl x:Name="ReportBarChart" Height="230" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 12-Month Table + Data Tools -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.5*" />
+                            <ColumnDefinition Width="18" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="0">
+                            <StackPanel>
+                                <Border Background="#F8FAFC" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,0,0,1" CornerRadius="14,14,0,0" Padding="16,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="115" />
+                                            <ColumnDefinition Width="115" />
+                                            <ColumnDefinition Width="115" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="เดือน" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" />
+                                        <TextBlock Grid.Column="1" Text="รายรับ" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="2" Text="รายจ่าย" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" TextAlignment="Right" />
+                                        <TextBlock Grid.Column="3" Text="คงเหลือ" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" TextAlignment="Right" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel x:Name="ReportMonthRowsPanel" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Data Management Card -->
+                        <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="20" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="จัดการฐานข้อมูล SQLite" FontSize="15.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,6" />
+                                <TextBlock Text="ไฟล์ฐานข้อมูลถูกจัดเก็บไว้ที่:" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                                <Border Background="#F1F5F9" CornerRadius="8" Padding="10,8" Margin="0,6,0,14">
+                                    <TextBlock x:Name="DbPathText" FontSize="11.5" Foreground="#334155" TextWrapping="Wrap" />
+                                </Border>
+
+                                <Button Content="ส่งออกข้อมูลทั้งหมดเป็น CSV (Excel)" Style="{StaticResource PrimaryButton}" Height="40" Margin="0,0,0,10" Click="ExportAllCsv_Click" />
+                                <Button Content="สำรองฐานข้อมูล (Backup .db)" Style="{StaticResource SecondaryButton}" Height="40" Margin="0,0,0,10" Click="BackupDb_Click" />
+                                <Button Content="กู้คืนฐานข้อมูล (Restore .db)" Style="{StaticResource SecondaryButton}" Height="40" Margin="0,0,0,10" Click="RestoreDb_Click" />
+                                <Button Content="เปิดโฟลเดอร์เก็บไฟล์ payapp.db" Style="{StaticResource SecondaryButton}" Height="38" Click="OpenDbFolder_Click" />
+
+                                <TextBlock Text="หมายเหตุ: ไฟล์ CSV ใช้รหัส UTF-8 BOM สามารถเปิดภาษาไทยใน Microsoft Excel ได้ทันที"
+                                           FontSize="11.5"
+                                           Foreground="#64748B"
+                                           TextWrapping="Wrap"
+                                           Margin="0,14,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>PayApp</AssemblyName>
+    <RootNamespace>PayApp</RootNamespace>
+    <Version>1.0.0</Version>
+    <Title>PayApp - บันทึกรายรับรายจ่าย</Title>
+    <Product>PayApp</Product>
+    <Description>แอปพลิเคชันบันทึกรายรับ-รายจ่าย พร้อมฐานข้อมูล SQLite</Description>
+    <ApplicationIcon>Assets\payapp.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\payapp.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+
+</Project>

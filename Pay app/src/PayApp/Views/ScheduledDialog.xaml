@@ -1,0 +1,136 @@
+<Window x:Class="PayApp.Views.ScheduledDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="เพิ่มกำหนดการรายรับ-รายจ่าย"
+        Width="460"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F8FAFC"
+        ShowInTaskbar="False">
+    <StackPanel Margin="24">
+        <TextBlock x:Name="TitleText"
+                   Text="เพิ่มกำหนดการรายรับ-รายจ่าย"
+                   FontSize="19"
+                   FontWeight="Bold"
+                   Foreground="#0F172A"
+                   Margin="0,0,0,14" />
+
+        <!-- Type Toggle -->
+        <Border Background="#E2E8F0" CornerRadius="10" Padding="4" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <RadioButton x:Name="ExpenseRadio" Grid.Column="0" Content="รายจ่ายที่รอจ่าย" IsChecked="True" GroupName="SchType" Checked="OnTypeChanged" Height="36" FontSize="13.5" FontWeight="SemiBold" Cursor="Hand">
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" CornerRadius="8" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#F43F5E" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="False">
+                                    <Setter Property="Foreground" Value="#475569" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+                <RadioButton x:Name="IncomeRadio" Grid.Column="1" Content="รายรับที่รอเข้า" GroupName="SchType" Checked="OnTypeChanged" Height="36" FontSize="13.5" FontWeight="SemiBold" Cursor="Hand">
+                    <RadioButton.Template>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Bd" CornerRadius="8" Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#10B981" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="False">
+                                    <Setter Property="Foreground" Value="#475569" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </RadioButton.Template>
+                </RadioButton>
+            </Grid>
+        </Border>
+
+        <TextBlock Text="ชื่อรายการ *" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+        <TextBox x:Name="NameBox" Style="{StaticResource ModernTextBox}" Height="38" Margin="0,0,0,12" ToolTip="เช่น เงินเดือน, ค่าเช่าบ้าน, ค่าอินเทอร์เน็ต, เงินปันผล" />
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="จำนวนเงินโดยประมาณ (บาท) *" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+                <TextBox x:Name="AmountBox" Style="{StaticResource ModernTextBox}" Height="38" PreviewTextInput="Numeric_PreviewTextInput" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="ช่องทาง" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+                <ComboBox x:Name="PaymentCombo" Style="{StaticResource ModernComboBox}" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="หมวดหมู่" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+        <ComboBox x:Name="CategoryCombo" Style="{StaticResource ModernComboBox}" Margin="0,0,0,12">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="10" Height="10" Fill="{Binding Color}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="ความถี่" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+                <ComboBox x:Name="FrequencyCombo" Style="{StaticResource ModernComboBox}" SelectionChanged="FrequencyCombo_SelectionChanged">
+                    <ComboBoxItem Content="รายเดือน" Tag="monthly" IsSelected="True" />
+                    <ComboBoxItem Content="ครั้งเดียว" Tag="once" />
+                    <ComboBoxItem Content="รายสัปดาห์" Tag="weekly" />
+                    <ComboBoxItem Content="รายปี" Tag="yearly" />
+                </ComboBox>
+            </StackPanel>
+            <StackPanel x:Name="DueDayPanel" Grid.Column="2">
+                <TextBlock Text="วันที่ของเดือน (1-31)" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+                <TextBox x:Name="DueDayBox" Style="{StaticResource ModernTextBox}" Height="38" PreviewTextInput="Int_PreviewTextInput" TextChanged="DueDayBox_TextChanged" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="วันที่จะมาถึงครั้งถัดไป *" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+        <DatePicker x:Name="NextDueDatePicker" Style="{StaticResource ModernDatePicker}" Margin="0,0,0,12" />
+
+        <TextBlock Text="หมายเหตุ" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,6" />
+        <TextBox x:Name="NoteBox" Style="{StaticResource ModernTextBox}" Height="38" Margin="0,0,0,16" />
+
+        <TextBlock x:Name="ErrorText" Foreground="#E11D48" FontSize="12.5" Margin="0,0,0,10" Visibility="Collapsed" TextWrapping="Wrap" />
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="1" Content="ยกเลิก" Style="{StaticResource SecondaryButton}" Width="96" IsCancel="True" />
+            <Button x:Name="SaveButton" Grid.Column="3" Content="บันทึกกำหนดการ" Style="{StaticResource PrimaryButton}" Width="140" IsDefault="True" Click="SaveButton_Click" />
+        </Grid>
+    </StackPanel>
+</Window>
